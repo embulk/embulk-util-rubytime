@@ -17,6 +17,7 @@
 package org.embulk.util.rubytime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -26,6 +27,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -40,6 +42,17 @@ public class TestFormatterCRuby {
     @MethodSource("provideZonedDateTimeArgs")
     public void testWithZonedDateTime(final String date, final String format) throws Exception {
         assertZonedDateTime(date, format);
+    }
+
+    @Test
+    public void testUtcOffsetWithMinusFlag() throws Exception {
+        // CRuby added negative zero for UTC in 3.1 (https://bugs.ruby-lang.org/issues/17544).
+        final String[] version = cruby.getSingleLineFromOneLiner("print RUBY_VERSION").split("\\.");
+        final int major = Integer.parseInt(version[0]);
+        assumeTrue(major > 3 || (major == 3 && Integer.parseInt(version[1]) >= 1));
+
+        assertZonedDateTime("2020-01-01T23:34:56+00:00", "%-z %-:z %-::z %-:::z");
+        assertZonedDateTime("2020-01-01T23:34:56-00:00", "%-:::z");
     }
 
     /**
@@ -531,14 +544,12 @@ public class TestFormatterCRuby {
         "2020-01-01T23:34:56+00:00", "%:::z",
         "2020-01-01T23:34:56+00:00", "%0:::z",
         "2020-01-01T23:34:56+00:00", "%_:::z",
-        // https://github.com/embulk/embulk-util-rubytime/issues/65 : "2020-01-01T23:34:56+00:00", "%-:::z",
         "2020-01-01T23:34:56+00:00", "%_15:::z",
         "2020-01-01T23:34:56+00:00", "%015:::z",
 
         "2020-01-01T23:34:56-00:00", "%:::z",
         "2020-01-01T23:34:56-00:00", "%0:::z",
         "2020-01-01T23:34:56-00:00", "%_:::z",
-        // https://github.com/embulk/embulk-util-rubytime/issues/65 : "2020-01-01T23:34:56-00:00", "%-:::z",
         "2020-01-01T23:34:56-00:00", "%_15:::z",
         "2020-01-01T23:34:56-00:00", "%015:::z",
 

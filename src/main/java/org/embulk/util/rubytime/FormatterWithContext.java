@@ -767,7 +767,8 @@ final class FormatterWithContext {
             sign = +1;
         } else {
             offset = 0;
-            sign = 0;
+            // CRuby 3.1+ uses negative zero for UTC when the '-' flag is set (Ruby Feature #17544).
+            sign = options.isLeft() ? -1 : +1;
         }
 
         final int colons = options.getColons();

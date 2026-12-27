@@ -16,6 +16,8 @@
 
 package org.embulk.util.rubytime;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
@@ -24,6 +26,17 @@ import org.junit.jupiter.api.Test;
  * Tests formatting by RubyDateTimeFormatter.
  */
 public class TestRubyDateTimeFormatterFormat {
+    @Test
+    public void testTimeOffsetWithMinusFlag() {
+        final RubyDateTimeFormatter formatter = RubyDateTimeFormatter.ofPattern("%-z %-:z %-::z %-:::z");
+        assertEquals("-0000 -00:00 -00:00:00 -00", formatter.format(ZoneOffset.UTC));
+        assertEquals("+0030 +00:30 +00:30:00 +00:30", formatter.format(ZoneOffset.of("+00:30")));
+        assertEquals("-0030 -00:30 -00:30:00 -00:30", formatter.format(ZoneOffset.of("-00:30")));
+
+        final RubyDateTimeFormatter ordinary = RubyDateTimeFormatter.ofPattern("%z %:z %::z %:::z");
+        assertEquals("+0000 +00:00 +00:00:00 +00", ordinary.format(ZoneOffset.UTC));
+    }
+
     @Test
     public void test() {
         final RubyDateTimeFormatter formatter = RubyDateTimeFormatter.ofPattern("%012% %^a %#A %b %B %^h");
